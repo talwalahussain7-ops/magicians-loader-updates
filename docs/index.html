@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAGX DXTR — Update Publisher</title>
+<style>
+  :root{
+    --bg:#0b0911; --bg2:#120e1c; --panel:rgba(24,19,36,.86); --panel2:rgba(32,26,48,.72);
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+    --txt:#f1eef8; --dim:#a29db6; --dimmer:#726c88;
+    --mag:#f50087; --mag2:#ff4fb0; --purple:#7c3aed; --red:#ef4444; --blue:#3b82f6; --green:#22c55e; --amber:#f59e0b;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--txt); min-height:100vh; background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(124,58,237,.28), transparent 60%),
+      radial-gradient(900px 520px at -10% 25%, rgba(245,0,135,.18), transparent 60%),
+      radial-gradient(700px 500px at 50% 115%, rgba(59,130,246,.14), transparent 60%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--mag2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  input{font:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 60px}
+
+  /* header */
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(140deg,#f50087,#7c3aed 70%);display:grid;place-items:center;box-shadow:0 10px 30px rgba(245,0,135,.35), inset 0 0 0 1px rgba(255,255,255,.22);font-weight:900;font-size:19px;letter-spacing:-.5px}
+  .brand h1{margin:0;font-size:21px;font-weight:800;letter-spacing:.3px}
+  .brand h1 span{color:var(--red)}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+  .top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:12.5px;color:var(--dim);max-width:100%}
+  .chip b{color:var(--txt);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--dimmer);flex:none}
+  .dot.on{background:var(--green);box-shadow:0 0 10px rgba(34,197,94,.8)}
+  .dot.err{background:var(--red);box-shadow:0 0 10px rgba(239,68,68,.8)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:11px;font-weight:700;font-size:14px;border:1px solid var(--line2);background:rgba(255,255,255,.06);transition:.15s;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.11)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:linear-gradient(135deg,var(--mag),#c026d3);border-color:transparent;box-shadow:0 10px 26px rgba(245,0,135,.35)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:8px 13px;font-size:13px;border-radius:9px}
+  .btn.blue{background:linear-gradient(135deg,#2563eb,#4f46e5);border-color:transparent;box-shadow:0 8px 22px rgba(37,99,235,.3)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(10px)}
+
+  /* setup */
+  #setupCard{padding:20px 22px;margin-bottom:20px}
+  .setup-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .setup-head h2{margin:0;font-size:16px}
+  .setup-head p{margin:4px 0 0;font-size:13px;color:var(--dim);max-width:720px;line-height:1.5}
+  .setup-grid{display:grid;grid-template-columns:1.1fr 1.1fr .6fr 2fr;gap:12px}
+  @media(max-width:900px){.setup-grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.setup-grid{grid-template-columns:1fr}}
+  .field label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:6px;font-weight:600}
+  .field input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(10,8,16,.7);color:var(--txt);outline:none;font-size:14px}
+  .field input:focus{border-color:var(--mag);box-shadow:0 0 0 3px rgba(245,0,135,.16)}
+  .setup-actions{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .hint{font-size:12.5px;color:var(--dim);line-height:1.5}
+  details.help{margin-top:12px;font-size:13px;color:var(--dim)}
+  details.help summary{cursor:pointer;color:var(--mag2);font-weight:600;outline:none}
+  details.help ol{margin:10px 0 0;padding-left:20px;line-height:1.75}
+  details.help code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-size:12px;color:#fff}
+  .connected{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  /* layout */
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+  @media(max-width:960px){.grid{grid-template-columns:1fr}}
+  .side-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
+  .side-head h2{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .panels{display:flex;flex-direction:column;gap:10px}
+  .pcard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+  .pcard:hover{border-color:var(--line2);background:var(--panel2)}
+  .pcard.sel{border-color:rgba(245,0,135,.65);box-shadow:0 0 0 1px rgba(245,0,135,.35), 0 10px 28px rgba(245,0,135,.16);background:linear-gradient(120deg,rgba(245,0,135,.12),rgba(124,58,237,.08))}
+  .pcard .thumb{width:44px;height:44px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;letter-spacing:.5px;color:#fff;background:linear-gradient(140deg,#3b0764,#7c3aed);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  .pcard .meta{min-width:0;flex:1}
+  .pcard .nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}
+  .pcard .idtag{font-size:10.5px;font-weight:700;color:var(--dim);background:rgba(255,255,255,.07);padding:2px 6px;border-radius:5px;letter-spacing:.04em}
+  .pcard .sub{font-size:12px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .verpill{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.3);white-space:nowrap}
+  .verpill.none{background:rgba(255,255,255,.05);color:var(--dim);border-color:var(--line)}
+
+  /* editor */
+  .editor{padding:20px 22px 22px}
+  .ed-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .ed-head h2{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ed-head p{margin:5px 0 0;font-size:13px;color:var(--dim)}
+  .row2{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:end;margin-bottom:14px}
+  @media(max-width:640px){.row2{grid-template-columns:1fr}}
+  .verwrap{position:relative}
+  .ver-hint{font-size:12.5px;line-height:1.5;padding-bottom:10px}
+  .ver-hint.ok{color:#4ade80}
+  .ver-hint.bad{color:#f87171}
+  .ver-hint.info{color:var(--dim)}
+
+  .dz{border:1.5px dashed rgba(255,255,255,.18);border-radius:14px;padding:22px 18px;text-align:center;transition:.15s;background:rgba(10,8,16,.4);cursor:pointer}
+  .dz:hover,.dz.over{border-color:var(--mag);background:rgba(245,0,135,.07)}
+  .dz .ic{width:40px;height:40px;margin:0 auto 8px;border-radius:12px;display:grid;place-items:center;background:rgba(245,0,135,.14);color:var(--mag2)}
+  .dz h3{margin:0;font-size:15px}
+  .dz p{margin:5px 0 12px;font-size:12.5px;color:var(--dim)}
+  .dz .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  .files{margin-top:14px}
+  .files table{width:100%;border-collapse:collapse;font-size:13px}
+  .files th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:8px 8px;border-bottom:1px solid var(--line);font-weight:700}
+  .files td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+  .files tr:last-child td{border-bottom:0}
+  .fpath{font-family:Consolas,ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+  .fsha{font-family:Consolas,ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--dim)}
+  .mainpick{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);cursor:pointer;white-space:nowrap}
+  .mainpick input{accent-color:var(--mag);cursor:pointer}
+  .mainpick.on{color:#4ade80;font-weight:700}
+  .rm{color:var(--dim);padding:4px 8px;border-radius:7px;font-size:16px;line-height:1}
+  .rm:hover{background:rgba(239,68,68,.15);color:#f87171}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;background:rgba(245,0,135,.18);color:var(--mag2);margin-left:6px;letter-spacing:.05em}
+
+  .publish-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .publish-bar .btn.primary{padding:14px 26px;font-size:15px;border-radius:13px;min-width:250px}
+  #log{margin-top:14px;background:#07060c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:Consolas,ui-monospace,Menlo,monospace;font-size:12.3px;line-height:1.6;max-height:220px;overflow:auto;display:none;white-space:pre-wrap;word-break:break-word}
+  #log .ok{color:#4ade80}
+  #log .err{color:#f87171}
+  #log .info{color:#c4b5fd}
+  #log .dim{color:#8a84a0}
+  #result{display:none;margin-top:16px;padding:16px 18px;border-radius:14px;background:linear-gradient(120deg,rgba(34,197,94,.13),rgba(59,130,246,.09));border:1px solid rgba(34,197,94,.35)}
+  #result h3{margin:0 0 6px;font-size:15px;color:#86efac;display:flex;align-items:center;gap:8px}
+  #result p{margin:4px 0;font-size:13px;color:#d9f7e3;line-height:1.55}
+  #result ul{margin:8px 0 0;padding-left:20px;font-size:13px;color:#dbe7f7;line-height:1.7}
+  #result .url{display:block;margin-top:10px;font-family:Consolas,ui-monospace,monospace;font-size:12px;color:#93c5fd;word-break:break-all}
+
+  .callout{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);font-size:13px;color:#cfe0ff;line-height:1.55;margin-bottom:18px}
+  .callout .ci{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(59,130,246,.3);font-size:12px;font-weight:800}
+  footer{margin-top:28px;text-align:center;font-size:12px;color:var(--dimmer);line-height:1.7}
+  .toast{position:fixed;right:20px;top:20px;z-index:50;max-width:380px;padding:13px 16px;border-radius:12px;font-size:13.5px;font-weight:600;background:#1f1630;border:1px solid var(--line2);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(-8px);transition:.2s;pointer-events:none}
+  .toast.show{opacity:1;transform:none}
+  .toast.err{border-color:rgba(239,68,68,.55);color:#fecaca}
+  .toast.ok{border-color:rgba(34,197,94,.5);color:#bbf7d0}
+  .linkbtn{color:var(--dim);font-size:12.5px;text-decoration:underline;text-underline-offset:2px}
+  .linkbtn:hover{color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">MX</div>
+      <div>
+        <h1>MAGX <span>DXTR</span></h1>
+        <p>Online Update Publisher — connected to GitHub</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="chip" id="connChip"><span class="dot" id="connDot"></span><span id="connText">Not connected</span></span>
+      <a class="btn ghost sm" id="repoLink" href="https://github.com/talwalahussain7-ops/magicians-loader-updates" target="_blank" rel="noopener">Open repository</a>
+    </div>
+  </header>
+
+  <!-- ============ GitHub connection ============ -->
+  <section class="card" id="setupCard">
+    <div id="setupFormWrap">
+      <div class="setup-head">
+        <div>
+          <h2>1 · Connect GitHub</h2>
+          <p>Paste a GitHub token once. It is stored only in this browser (localStorage) and used to upload your panel files + <b>manifest.json</b> straight into your public updates repository. Clients read it from there — no token ever goes into the loader EXE.</p>
+        </div>
+      </div>
+      <form id="setupForm" autocomplete="off">
+        <div class="setup-grid">
+          <div class="field"><label>Repository owner</label><input id="inOwner" placeholder="talwalahussain7-ops" spellcheck="false"></div>
+          <div class="field"><label>Repository name</label><input id="inRepo" placeholder="magicians-loader-updates" spellcheck="false"></div>
+          <div class="field"><label>Branch</label><input id="inBranch" placeholder="main" spellcheck="false"></div>
+          <div class="field"><label>GitHub token</label><input id="inToken" type="password" placeholder="github_pat_… or ghp_…" spellcheck="false"></div>
+        </div>
+        <div class="setup-actions">
+          <button class="btn primary" id="connectBtn" type="submit">Connect &amp; load panels</button>
+          <span class="hint" id="setupHint">Token needs <b>Contents: Read and write</b> on this repository.</span>
+        </div>
+      </form>
+      <details class="help">
+        <summary>How do I create the token? (takes 30 seconds)</summary>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (Fine-grained token).</li>
+          <li><b>Token name:</b> anything, e.g. <code>magx-publisher</code>. <b>Expiration:</b> your choice (set “No expiration” if you don’t want to renew it).</li>
+          <li><b>Repository access:</b> “Only select repositories” → choose <code>magicians-loader-updates</code>.</li>
+          <li><b>Permissions → Repository permissions → Contents:</b> set to <b>Read and write</b> (Metadata stays read-only automatically).</li>
+          <li>Click <b>Generate token</b>, copy the <code>github_pat_…</code> value and paste it into the field above, then <b>Connect</b>.</li>
+        </ol>
+      </details>
+    </div>
+
+    <div id="setupConnectedWrap" style="display:none">
+      <div class="connected">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:16px">GitHub connected</h2>
+          <div class="hint" id="connectedInfo"></div>
+        </div>
+        <div class="top-actions">
+          <button class="btn sm" id="refreshBtn" type="button">Refresh manifest</button>
+          <button class="btn ghost sm" id="forgetBtn" type="button">Forget token</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ panels + editor ============ -->
+  <div class="grid" id="mainGrid" style="display:none">
+    <div>
+      <div class="side-head">
+        <h2>Panels</h2>
+        <span class="hint" id="manifestMeta"></span>
+      </div>
+      <div class="panels" id="panels"></div>
+    </div>
+
+    <section class="card editor">
+      <div class="callout" id="firstCallout" style="display:none">
+        <div class="ci">i</div>
+        <div>Your update repo is empty — that’s fine. Pick a panel on the left, drop its EXE, and press <b>Publish</b>. The first publish automatically creates <b>manifest.json</b> and the folders your loader reads. Clients who start the loader will see <b>DOWNLOAD</b>.</div>
+      </div>
+
+      <div class="ed-head">
+        <div>
+          <h2><span id="edName">—</span> <span class="verpill none" id="edCur">v—</span></h2>
+          <p id="edSub">Select a panel.</p>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>New version</label>
+          <input id="verInput" class="verwrap" inputmode="decimal" spellcheck="false" placeholder="1.0.0">
+        </div>
+        <div class="ver-hint info" id="verHint"></div>
+      </div>
+
+      <div class="dz" id="dz">
+        <div class="ic">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 20h16"/></svg>
+        </div>
+        <h3>Drop the panel files here</h3>
+        <p>Main EXE + any DLLs / data files (folders are supported and keep their structure). Or:</p>
+        <div class="btns">
+          <button class="btn blue sm" id="pickFilesBtn" type="button">Choose files</button>
+          <button class="btn sm" id="pickFolderBtn" type="button">Choose folder</button>
+        </div>
+        <input type="file" id="fileInput" multiple style="display:none">
+        <input type="file" id="dirInput" webkitdirectory multiple style="display:none">
+      </div>
+
+      <div class="files">
+        <table id="fileTable" style="display:none">
+          <thead><tr><th style="width:38px">Main</th><th>File</th><th style="width:90px">Size</th><th style="width:150px">SHA-256</th><th style="width:40px"></th></tr></thead>
+          <tbody id="fileBody"></tbody>
+        </table>
+      </div>
+
+      <div class="publish-bar">
+        <button class="btn primary" id="publishBtn" type="button" disabled>Publish</button>
+        <span class="hint" id="publishHint">Pick the panel’s main EXE (the file the loader should run on INJECT).</span>
+      </div>
+
+      <div id="result"></div>
+
+      <div id="log"></div>
+    </section>
+  </div>
+
+  <footer>
+    Files are uploaded to <code>panels/&lt;panelId&gt;/v&lt;version&gt;/</code> in your repository and the hashes + public manifest are updated automatically.<br>
+    Your loader reads <code>manifest.json</code> from the same repository. Token stays in this browser.
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+(function () {
+  const PANELS = [
+    { id: 'img1', name: 'AIMBOT AI' },
+    { id: 'img2', name: 'EMULATOR BYPASS' },
+    { id: 'img3', name: 'INTERNAL' },
+    { id: 'img4', name: 'SILENT AIM' },
+    { id: 'img5', name: 'EXTREME' },
+    { id: 'img6', name: 'SILENT COVER' },
+    { id: 'img7', name: 'AIMKILL' },
+    { id: 'img8', name: 'EXTERNAL' },
+  ];
+  const LS_KEY = 'magx_publisher_cfg_v1';
+  const API = 'https://api.github.com';
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+
+  const state = {
+    cfg: loadCfg(),
+    login: '',
+    connected: false,
+    manifest: null,      // { schema, updated, panels: {} }
+    manifestSha: null,
+    manifestExists: false,
+    selected: 'img1',
+    files: [],           // [{ file, path, size, sha }]
+    mainExe: '',
+    busy: false,
+    logLines: [],
+  };
+
+  // ------------------------------------------------------------ utilities
+  function loadCfg() {
+    const d = { owner: 'talwalahussain7-ops', repo: 'magicians-loader-updates', branch: 'main', token: '' };
+    try { Object.assign(d, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) {}
+    return d;
+  }
+  function saveCfg() { try { localStorage.setItem(LS_KEY, JSON.stringify(state.cfg)); } catch (e) {} }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function fmtSize(n) {
+    if (n >= 1048576) return (n / 1048576).toFixed(2) + ' MB';
+    if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+    return n + ' B';
+  }
+  function fmtDate(iso) { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString(); }
+  function toHex(buf) { return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+  function b64FromBuffer(buf) {
+    const bytes = new Uint8Array(buf); let bin = ''; const CH = 0x8000;
+    for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(bin);
+  }
+  function b64Utf8(str) { return b64FromBuffer(new TextEncoder().encode(str).buffer); }
+  function b64ToUtf8(b64) {
+    const bin = atob(String(b64).replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  async function sha256Hex(file) {
+    if (!window.crypto || !crypto.subtle) throw new Error('SHA-256 needs a secure page (https GitHub Pages). Open the site URL instead of the HTML file.');
+    const buf = await file.arrayBuffer();
+    return toHex(await crypto.subtle.digest('SHA-256', buf));
+  }
+  function parseVer(v) { return String(v || '').split('.').map(x => parseInt(x, 10) || 0); }
+  function cmpVer(a, b) {
+    const x = parseVer(a), y = parseVer(b), n = Math.max(x.length, y.length);
+    for (let i = 0; i < n; i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p < q ? -1 : 1; }
+    return 0;
+  }
+  function suggestVer(cur) {
+    if (!cur) return '1.0.0';
+    const p = parseVer(cur); if (!p.length) return '1.0.0';
+    p[p.length - 1] += 1; return p.join('.');
+  }
+  function sanitizePath(p) {
+    p = String(p || '').replace(/\\/g, '/').trim();
+    while (p.startsWith('./')) p = p.slice(2);
+    p = p.replace(/^\/+/, '');
+    const segs = p.split('/').filter(s => s.length && s !== '.');
+    if (!segs.length) return '';
+    for (const s of segs) { if (s === '..' || /[":*?<>|]/.test(s)) return ''; }
+    return segs.join('/');
+  }
+
+  // ------------------------------------------------------------ GitHub API
+  async function api(path, opts) {
+    opts = opts || {};
+    const url = /^https?:\/\//.test(path) ? path : (API + path);
+    const headers = {
+      'Authorization': 'Bearer ' + state.cfg.token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+    if (opts.body && !opts.noJson) headers['Content-Type'] = 'application/json';
+    const res = await fetch(url, { method: opts.method || 'GET', headers, body: opts.body ? (opts.noJson ? opts.body : JSON.stringify(opts.body)) : undefined, cache: 'no-store' });
+    const text = await res.text();
+    let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = { message: text }; }
+    if (!res.ok) {
+      let msg = (data && data.message) || ('GitHub returned HTTP ' + res.status);
+      if (res.status === 401) msg = 'Token is invalid or expired. Create a new token and reconnect.';
+      if (res.status === 403 && /rate limit/i.test(msg)) msg = 'GitHub rate limit reached — wait a minute and try again.';
+      if (res.status === 403) msg = msg + ' (check that the token has Contents: Read and write on this repository)';
+      if (res.status === 404) msg = msg + ' (repo/branch not found, or the token has no access to it)';
+      if (res.status === 409) msg = msg + ' (file changed on GitHub at the same time — retrying…)';
+      const err = new Error(msg); err.status = res.status; err.data = data; throw err;
+    }
+    return data;
+  }
+  function repoPath(p) { return '/repos/' + encodeURIComponent(state.cfg.owner) + '/' + encodeURIComponent(state.cfg.repo) + p; }
+
+  async function connect() {
+    const owner = $('#inOwner').value.trim(), repo = $('#inRepo').value.trim(), branch = $('#inBranch').value.trim() || 'main', token = $('#inToken').value.trim();
+    if (!owner || !repo || !token) { setSetupHint('Fill in owner, repository name and token.', true); return; }
+    state.cfg = { owner, repo, branch, token };
+    setSetupHint('Connecting…', false);
+    $('#connectBtn').disabled = true;
+    try {
+      const user = await api('/user');
+      state.login = user.login || '?';
+      const r = await api(repoPath(''));
+      if (r.permissions && r.permissions.push === false) throw new Error('This token can read the repo but not write to it. Give Contents: Read and write.');
+      saveCfg();
+      state.connected = true;
+      await loadManifest();
+      setSetupHint('', false);
+      renderAll();
+      toast('Connected as ' + state.login, 'ok');
+    } catch (e) {
+      state.connected = false;
+      setSetupHint(e.message, true);
+      renderConn();
+    } finally {
+      $('#connectBtn').disabled = false;
+    }
+  }
+  function setSetupHint(msg, isErr) {
+    const el = $('#setupHint'); el.textContent = msg || 'Token needs Contents: Read and write on this repository.';
+    el.style.color = isErr ? '#f87171' : '';
+  }
+
+  async function loadManifest() {
+    try {
+      const f = await api(repoPath('/contents/manifest.json?ref=' + encodeURIComponent(state.cfg.branch)));
+      const text = b64ToUtf8(f.content || '');
+      const m = JSON.parse(text);
+      if (!m || typeof m !== 'object') throw new Error('manifest.json is not valid');
+      if (!m.panels || typeof m.panels !== 'object') m.panels = {};
+      state.manifest = m; state.manifestSha = f.sha || null; state.manifestExists = true;
+    } catch (e) {
+      if (e.status === 404) {
+        state.manifest = { schema: 1, panels: {} }; state.manifestSha = null; state.manifestExists = false;
+      } else { throw e; }
+    }
+  }
+
+  // ------------------------------------------------------------ rendering
+  function renderConn() {
+    const chip = $('#connChip'), dot = $('#connDot'), txt = $('#connText');
+    if (state.connected) {
+      dot.className = 'dot on';
+      txt.innerHTML = 'Connected as <b>' + esc(state.login) + '</b> · ' + esc(state.cfg.owner) + '/' + esc(state.cfg.repo);
+      $('#setupFormWrap').style.display = 'none';
+      $('#setupConnectedWrap').style.display = '';
+      $('#connectedInfo').innerHTML = 'Publishing to <b>' + esc(state.cfg.owner) + '/' + esc(state.cfg.repo) + '</b> on branch <b>' + esc(state.cfg.branch) + '</b>. Manifest: ' + (state.manifestExists ? 'loaded (' + (Object.keys((state.manifest || {}).panels || {}).length) + ' panel(s) published)' : 'not created yet — it will be created on your first publish.');
+      $('#repoLink').href = 'https://github.com/' + state.cfg.owner + '/' + state.cfg.repo;
+      $('#repoLink').style.display = '';
+    } else {
+      dot.className = 'dot';
+      txt.textContent = 'Not connected';
+      $('#setupFormWrap').style.display = '';
+      $('#setupConnectedWrap').style.display = 'none';
+      $('#inOwner').value = state.cfg.owner || ''; $('#inRepo').value = state.cfg.repo || ''; $('#inBranch').value = state.cfg.branch || 'main';
+      $('#inToken').value = state.cfg.token || '';
+    }
+  }
+
+  function panelEntry(id) { return (state.manifest && state.manifest.panels && state.manifest.panels[id]) || null; }
+
+  function renderPanels() {
+    const host = $('#panels');
+    host.innerHTML = '';
+    for (const p of PANELS) {
+      const e = panelEntry(p.id);
+      const card = document.createElement('div');
+      card.className = 'pcard' + (p.id === state.selected ? ' sel' : '');
+      card.dataset.id = p.id;
+      const initials = p.name.split(' ').map(w => w[0]).join('').slice(0, 2);
+      card.innerHTML =
+        '<div class="thumb">' + esc(initials) + '</div>' +
+        '<div class="meta"><div class="nm">' + esc(p.name) + ' <span class="idtag">' + p.id + '</span></div>' +
+        '<div class="sub">' + (e ? esc(e.exe || '') + ' · ' + ((e.files || []).length) + ' file(s)' : 'Not published yet') + '</div></div>' +
+        '<span class="verpill' + (e ? '' : ' none') + '">' + (e ? 'v' + esc(e.version) : 'no version') + '</span>';
+      card.addEventListener('click', () => selectPanel(p.id));
+      host.appendChild(card);
+    }
+    const total = Object.keys((state.manifest && state.manifest.panels) || {}).length;
+    $('#manifestMeta').textContent = state.manifestExists ? (total + '/8 panels published') : '';
+    $('#firstCallout').style.display = (state.manifestExists && total > 0) ? 'none' : 'flex';
+  }
+
+  function currentPanel() { return PANELS.find(p => p.id === state.selected) || PANELS[0]; }
+
+  function selectPanel(id) {
+    if (state.busy) return;
+    if (state.selected !== id) { state.files = []; state.mainExe = ''; $('#result').style.display = 'none'; }
+    state.selected = id;
+    const p = currentPanel(), e = panelEntry(id);
+    $('#edName').textContent = p.name;
+    $('#edCur').textContent = e ? 'v' + e.version : 'not published';
+    $('#edCur').className = 'verpill' + (e ? '' : ' none');
+    $('#edSub').textContent = e
+      ? ('Live now: v' + e.version + ' · ' + (e.files || []).length + ' file(s) · main EXE: ' + e.exe + (state.manifest.updated ? ' · updated ' + fmtDate(state.manifest.updated) : ''))
+      : ('Panel id ' + p.id + ' — nothing published yet for this panel on GitHub.');
+    $('#verInput').value = suggestVer(e ? e.version : null);
+    renderPanels(); renderFiles(); validateVersion(); updatePublishState();
+  }
+
+  function renderFiles() {
+    const table = $('#fileTable'), body = $('#fileBody');
+    if (!state.files.length) { table.style.display = 'none'; body.innerHTML = ''; return; }
+    table.style.display = '';
+    body.innerHTML = '';
+    state.files.forEach((f, idx) => {
+      const isExe = /\.exe$/i.test(f.path);
+      const tr = document.createElement('tr');
+      const mainTd = document.createElement('td');
+      if (isExe) {
+        const lab = document.createElement('label');
+        lab.className = 'mainpick' + (state.mainExe === f.path ? ' on' : '');
+        lab.title = 'Run this EXE when the client presses INJECT';
+        lab.innerHTML = '<input type="radio" name="mainexe" value="' + esc(f.path) + '"' + (state.mainExe === f.path ? ' checked' : '') + '> Main';
+        lab.querySelector('input').addEventListener('change', () => { state.mainExe = f.path; renderFiles(); updatePublishState(); });
+        mainTd.appendChild(lab);
+      } else {
+        mainTd.innerHTML = '<span class="fsha" style="padding-left:6px">—</span>';
+      }
+      tr.appendChild(mainTd);
+      const nameTd = document.createElement('td');
+      nameTd.innerHTML = '<span class="fpath">' + esc(f.path) + '</span>' + (state.mainExe === f.path ? '<span class="badge">MAIN EXE</span>' : '');
+      tr.appendChild(nameTd);
+      const szTd = document.createElement('td'); szTd.textContent = fmtSize(f.size); tr.appendChild(szTd);
+      const shaTd = document.createElement('td'); shaTd.innerHTML = '<span class="fsha">' + (f.sha ? esc(f.sha.slice(0, 16)) + '…' : 'hashing…') + '</span>'; tr.appendChild(shaTd);
+      const rmTd = document.createElement('td');
+      const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.title = 'Remove'; rm.textContent = '×';
+      rm.addEventListener('click', () => { removeFile(idx); });
+      rmTd.appendChild(rm); tr.appendChild(rmTd);
+      body.appendChild(tr);
+    });
+  }
+
+  function removeFile(idx) {
+    const f = state.files[idx];
+    state.files.splice(idx, 1);
+    if (f && state.mainExe === f.path) state.mainExe = pickAutoMain();
+    renderFiles(); updatePublishState();
+  }
+  function pickAutoMain() {
+    const exes = state.files.filter(f => /\.exe$/i.test(f.path));
+    if (!exes.length) return '';
+    const root = exes.find(f => f.path.indexOf('/') < 0);
+    return (root || exes[0]).path;
+  }
+
+  function addFile(file, rawPath) {
+    const path = sanitizePath(rawPath || file.name);
+    if (!path) { toast('Skipped "' + (rawPath || file.name) + '" — invalid file name.', 'err'); return; }
+    if (file.size > 100 * 1024 * 1024) { toast('"' + path + '" is larger than 100 MB, which GitHub rejects through the API. Split it or upload it manually.', 'err'); return; }
+    state.files = state.files.filter(f => f.path !== path);
+    const entry = { file, path, size: file.size, sha: '' };
+    state.files.push(entry);
+    if (!state.mainExe || !state.files.some(f => f.path === state.mainExe)) state.mainExe = pickAutoMain();
+    renderFiles(); updatePublishState();
+    sha256Hex(file).then(h => { entry.sha = h; renderFiles(); }).catch(err => { log('Hashing failed: ' + err.message, 'err'); });
+  }
+
+  function validateVersion() {
+    const e = panelEntry(state.selected);
+    const cur = e ? e.version : null;
+    const v = $('#verInput').value.trim();
+    const hint = $('#verHint'); const sub = $('#edSub');
+    if (!/^[0-9]+(\.[0-9]+)*$/.test(v)) { hint.className = 'ver-hint bad'; hint.textContent = 'Use numbers with dots, e.g. 1.0.0'; return false; }
+    if (cur) {
+      const c = cmpVer(v, cur);
+      if (c <= 0) { hint.className = 'ver-hint bad'; hint.textContent = 'Must be higher than the current v' + cur + '. Existing clients only get the red UPDATE dot when the manifest version is higher.'; return false; }
+      hint.className = 'ver-hint ok'; hint.textContent = 'v' + cur + ' → v' + v + ': clients with an older version get the red dot + red UPDATE button (only changed files download).'; return true;
+    }
+    hint.className = 'ver-hint ok'; hint.textContent = 'First publish for this panel: clients who don’t have it yet will see DOWNLOAD and receive v' + v + '.'; return true;
+  }
+
+  function updatePublishState() {
+    const okVer = validateVersion();
+    const hasFiles = state.files.length > 0;
+    const mainOk = state.mainExe && state.files.some(f => f.path === state.mainExe && /\.exe$/i.test(f.path));
+    const allExes = state.files.filter(f => /\.exe$/i.test(f.path));
+    const ready = state.connected && !state.busy && okVer && hasFiles && mainOk;
+    const btn = $('#publishBtn');
+    btn.disabled = !ready;
+    btn.textContent = state.busy ? 'Publishing…' : ('Publish v' + ($('#verInput').value.trim() || '?') + ' — ' + currentPanel().name);
+    const hint = $('#publishHint');
+    if (!state.connected) hint.textContent = 'Connect GitHub first (section 1).';
+    else if (!hasFiles) hint.textContent = 'Drop the panel files above (the EXE + any extra DLLs/data).';
+    else if (!allExes.length) hint.textContent = 'No .exe in the list yet — add the panel’s EXE.';
+    else if (!mainOk) hint.textContent = 'Choose which EXE is the main one (the file the loader runs on INJECT).';
+    else hint.textContent = 'Publishing uploads ' + state.files.length + ' file(s) to panels/' + state.selected + '/v' + $('#verInput').value.trim() + '/ and updates manifest.json.';
+  }
+
+  function log(msg, kind) {
+    const box = $('#log'); box.style.display = 'block';
+    const line = document.createElement('div');
+    if (kind) line.className = kind;
+    line.textContent = '› ' + msg;
+    box.appendChild(line); box.scrollTop = box.scrollHeight;
+    state.logLines.push(msg);
+  }
+  let toastTimer = null;
+  function toast(msg, kind) {
+    const t = $('#toast'); t.textContent = msg; t.className = 'toast show ' + (kind || '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = 'toast ' + (kind || ''); }, 4200);
+  }
+
+  function renderAll() {
+    $('#mainGrid').style.display = state.connected ? '' : 'none';
+    renderConn(); renderPanels(); selectPanel(state.selected); updatePublishState();
+  }
+
+  // ------------------------------------------------------------ publish
+  async function uploadRepoFile(repoFilePath, file, message) {
+    const buf = await file.arrayBuffer();
+    const content = b64FromBuffer(buf);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      let sha = null;
+      try {
+        const cur = await api(repoPath('/contents/' + repoFilePath.split('/').map(encodeURIComponent).join('/') + '?ref=' + encodeURIComponent(state.cfg.branch)));
+        sha = cur && cur.sha;
+      } catch (e) { if (e.status !== 404) throw e; }
+      const body = { message, content, branch: state.cfg.branch };
+      if (sha) body.sha = sha;
+      try {
+        const r = await api(repoPath('/contents/' + repoFilePath.split('/').map(encodeURIComponent).join('/')), { method: 'PUT', body });
+        return r;
+      } catch (e) {
+        if ((e.status === 409 || e.status === 422) && attempt < 3) { await new Promise(r => setTimeout(r, 500 + attempt * 500)); continue; }
+        if (e.status === 403) throw new Error('GitHub refused the upload: the token needs Contents: Read and write on this repository.');
+        throw e;
+      }
+    }
+    throw new Error('Upload failed after several attempts (concurrent edit on GitHub).');
+  }
+
+  async function updateManifestFile(panel, entry) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      let base = { schema: 1, panels: {} }, sha = null;
+      try {
+        const cur = await api(repoPath('/contents/manifest.json?ref=' + encodeURIComponent(state.cfg.branch)));
+        sha = cur.sha;
+        try { base = JSON.parse(b64ToUtf8(cur.content || '')) || base; } catch (e) { base = { schema: 1, panels: {} }; }
+      } catch (e) { if (e.status !== 404) throw e; }
+      if (!base.panels || typeof base.panels !== 'object') base.panels = {};
+      base.schema = 1;
+      base.updated = new Date().toISOString();
+      base.panels[panel.id] = entry;
+      const text = JSON.stringify(base, null, 2) + '\n';
+      const body = { message: 'manifest: ' + panel.id + ' (' + panel.name + ') v' + entry.version, content: b64Utf8(text), branch: state.cfg.branch };
+      if (sha) body.sha = sha;
+      try {
+        const res = await api(repoPath('/contents/manifest.json'), { method: 'PUT', body });
+        state.manifest = base; state.manifestExists = true;
+        state.manifestSha = (res && res.content && res.content.sha) || null;
+        return base;
+      } catch (e) {
+        if ((e.status === 409 || e.status === 422) && attempt < 3) { await new Promise(r => setTimeout(r, 600 + attempt * 500)); continue; }
+        throw e;
+      }
+    }
+    throw new Error('Could not update manifest.json (concurrent edit). Refresh and publish again.');
+  }
+
+  async function publish() {
+    if (state.busy || !state.connected) return;
+    const panel = currentPanel();
+    const version = $('#verInput').value.trim();
+    if (!/^[0-9]+(\.[0-9]+)*$/.test(version)) { toast('Invalid version', 'err'); return; }
+    const cur = panelEntry(panel.id);
+    if (cur && cmpVer(version, cur.version) <= 0) { toast('Version must be higher than v' + cur.version, 'err'); return; }
+    if (!state.files.length) { toast('Add the panel files first', 'err'); return; }
+    if (!state.mainExe || !state.files.some(f => f.path === state.mainExe && /\.exe$/i.test(f.path))) { toast('Pick the main EXE', 'err'); return; }
+
+    state.busy = true; updatePublishState();
+    $('#log').innerHTML = ''; $('#log').style.display = 'block';
+    $('#result').style.display = 'none';
+    const cfg = state.cfg;
+    log('Publishing ' + panel.name + ' v' + version + ' → ' + cfg.owner + '/' + cfg.repo, 'info');
+    try {
+      log('Computing SHA-256 hashes in the browser…');
+      for (const f of state.files) {
+        if (!f.sha) f.sha = await sha256Hex(f.file);
+        if (!/^[0-9a-f]{64}$/.test(f.sha)) throw new Error('SHA-256 failed for ' + f.path);
+      }
+      renderFiles();
+
+      const filesOut = [];
+      for (let i = 0; i < state.files.length; i++) {
+        const f = state.files[i];
+        const asset = f.path.replace(/\//g, '__');
+        const repoFilePath = 'panels/' + panel.id + '/v' + version + '/' + asset;
+        log('[' + (i + 1) + '/' + state.files.length + '] Uploading ' + f.path + ' (' + fmtSize(f.size) + ')…');
+        await uploadRepoFile(repoFilePath, f.file, 'Add ' + panel.id + ' v' + version + ': ' + asset);
+        const url = 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + cfg.branch + '/' +
+          repoFilePath.split('/').map(encodeURIComponent).join('/');
+        filesOut.push({ path: f.path, url, sha256: f.sha, size: f.size });
+      }
+
+      log('Updating manifest.json…');
+      const entry = { name: panel.name, version, exe: state.mainExe, files: filesOut };
+      await updateManifestFile(panel, entry);
+
+      log('Done. ' + panel.name + ' v' + version + ' is live on GitHub.', 'ok');
+      showResult(panel, entry, cur);
+      toast(panel.name + ' v' + version + ' published', 'ok');
+      state.files = []; state.mainExe = '';
+      await new Promise(r => setTimeout(r, 400));
+      try { await loadManifest(); } catch (e) { log('Manifest reload warning: ' + e.message, 'err'); }
+      renderFiles(); selectPanel(panel.id); renderPanels(); renderConn();
+    } catch (e) {
+      log(e.message, 'err');
+      toast(e.message, 'err');
+    } finally {
+      state.busy = false;
+      updatePublishState();
+    }
+  }
+
+  function showResult(panel, entry, prev) {
+    const cfg = state.cfg;
+    const rawUrl = 'https://raw.githubusercontent.com/' + cfg.owner + '/' + cfg.repo + '/' + cfg.branch + '/manifest.json';
+    const first = !prev;
+    const res = $('#result');
+    res.innerHTML =
+      '<h3>✓ Published — ' + esc(panel.name) + ' v' + esc(entry.version) + '</h3>' +
+      '<p>Pushed ' + entry.files.length + ' file(s) to <b>panels/' + esc(panel.id) + '/v' + esc(entry.version) + '/</b> and updated <b>manifest.json</b>' + (first ? ' (created it — this is the first release for this panel)' : '') + '.</p>' +
+      '<ul>' +
+        '<li><b>New clients</b> (never installed this panel): the loader shows <b>DOWNLOAD</b> → fetches v' + esc(entry.version) + ' → button turns to <b>INJECT</b>.</li>' +
+        '<li><b>Existing clients</b> (installed ' + (prev ? 'v' + esc(prev.version) : 'an older version') + '): on next loader start (or within 10 min) a <b>red dot</b> appears on the card → click it → “New Update Arrived!” → button becomes red <b>UPDATE</b> → only changed files download → back to <b>INJECT</b>.</li>' +
+        '<li>Main EXE run on INJECT: <b>' + esc(entry.exe) + '</b></li>' +
+      '</ul>' +
+      '<span class="url">Manifest: ' + esc(rawUrl) + '</span>' +
+      '<span class="url">File URL (first): ' + esc(entry.files[0].url) + '</span>';
+    res.style.display = 'block';
+  }
+
+  // ------------------------------------------------------------ events
+  function wire() {
+    $('#setupForm').addEventListener('submit', e => { e.preventDefault(); connect(); });
+    $('#forgetBtn').addEventListener('click', () => {
+      state.cfg.token = ''; saveCfg(); state.connected = false; state.manifest = null; state.manifestSha = null; state.manifestExists = false;
+      state.files = []; state.mainExe = ''; state.login = '';
+      $('#inToken').value = ''; $('#mainGrid').style.display = 'none';
+      setSetupHint('', false); renderConn(); toast('Token removed from this browser.');
+    });
+    $('#refreshBtn').addEventListener('click', async () => {
+      try { await loadManifest(); renderPanels(); selectPanel(state.selected); toast('Manifest refreshed', 'ok'); }
+      catch (e) { toast(e.message, 'err'); }
+    });
+
+    $('#verInput').addEventListener('input', () => { validateVersion(); updatePublishState(); });
+
+    $('#pickFilesBtn').addEventListener('click', e => { e.stopPropagation(); $('#fileInput').click(); });
+    $('#pickFolderBtn').addEventListener('click', e => { e.stopPropagation(); $('#dirInput').click(); });
+    $('#dz').addEventListener('click', () => $('#fileInput').click());
+    $('#fileInput').addEventListener('change', e => {
+      for (const f of Array.from(e.target.files || [])) addFile(f, f.name);
+      e.target.value = '';
+    });
+    $('#dirInput').addEventListener('change', e => {
+      for (const f of Array.from(e.target.files || [])) {
+        const segs = (f.webkitRelativePath || f.name).split('/');
+        if (segs.length > 1) segs.shift(); // drop the selected root folder name
+        addFile(f, segs.join('/'));
+      }
+      e.target.value = '';
+    });
+
+    const dz = $('#dz');
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('over'); }));
+    ['dragleave', 'dragend'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dz.classList.remove('over'); }));
+    dz.addEventListener('drop', async e => {
+      e.preventDefault(); e.stopPropagation(); dz.classList.remove('over');
+      const dt = e.dataTransfer;
+      if (!dt) return;
+      const items = dt.items ? Array.from(dt.items) : [];
+      const entries = items.map(it => (it.webkitGetAsEntry ? it.webkitGetAsEntry() : null)).filter(Boolean);
+      if (entries.length) {
+        for (const en of entries) {
+          if (en.isFile) { await new Promise(res => en.file(f => { addFile(f, en.name); res(); }, () => res())); }
+          else if (en.isDirectory) { await readDirEntry(en, ''); }
+        }
+      } else if (dt.files) {
+        for (const f of Array.from(dt.files)) addFile(f, f.name);
+      }
+    });
+    // prevent the browser from navigating when files are dropped outside the zone
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => e.preventDefault());
+
+    $('#publishBtn').addEventListener('click', publish);
+  }
+
+  async function readDirEntry(dirEntry, relBase) {
+    const reader = dirEntry.createReader();
+    let batch;
+    do {
+      batch = await new Promise((res) => reader.readEntries(res, () => res([])));
+      for (const en of batch) {
+        const rel = relBase ? (relBase + '/' + en.name) : en.name;
+        if (en.isFile) { await new Promise(r => en.file(f => { addFile(f, rel); r(); }, () => r())); }
+        else if (en.isDirectory) { await readDirEntry(en, rel); }
+      }
+    } while (batch && batch.length);
+  }
+
+  // expose minimal hook for automated checks
+  window.__magxPublisher = { state, cmpVer, suggestVer, sanitizePath, fmtSize };
+
+  // ------------------------------------------------------------ boot
+  wire();
+  renderConn();
+  // auto-connect when a saved token exists
+  (async function boot() {
+    if (state.cfg && state.cfg.token && state.cfg.owner && state.cfg.repo) {
+      $('#inOwner').value = state.cfg.owner; $('#inRepo').value = state.cfg.repo; $('#inBranch').value = state.cfg.branch || 'main'; $('#inToken').value = state.cfg.token;
+      await connect();
+    }
+  })();
+})();
+</script>
+</body>
+</html>
