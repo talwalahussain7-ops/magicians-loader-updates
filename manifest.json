@@ -3,17 +3,17 @@
   "panels": {
     "img5": {
       "name": "EXTREME",
-      "version": "1.0.0",
-      "exe": "MAGICIANS EXTREME.exe",
+      "version": "1.0.1",
+      "exe": "Fairy Corp Extreme.exe",
       "files": [
         {
-          "path": "MAGICIANS EXTREME.exe",
-          "url": "https://raw.githubusercontent.com/talwalahussain7-ops/magicians-loader-updates/main/panels/img5/v1.0.0/MAGICIANS%20EXTREME.exe",
-          "sha256": "ea768efb54204ed6468c1218d9a242287df1c0abe10f96f1c51d923fea952ff5",
-          "size": 26339840
+          "path": "Fairy Corp Extreme.exe",
+          "url": "https://raw.githubusercontent.com/talwalahussain7-ops/magicians-loader-updates/main/panels/img5/v1.0.1/Fairy%20Corp%20Extreme.exe",
+          "sha256": "1155623f8c94a4b4ec7614fd0e468013d9ccf7bfdb1df2b79b4f66bd49990b95",
+          "size": 26322432
         }
       ]
     }
   },
-  "updated": "2026-12-17T17:19:31.147Z"
+  "updated": "2026-12-17T18:04:09.851Z"
 }
