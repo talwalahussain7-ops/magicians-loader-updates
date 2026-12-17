@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "panels": {
+    "img5": {
+      "name": "EXTREME",
+      "version": "1.0.0",
+      "exe": "MAGICIANS EXTREME.exe",
+      "files": [
+        {
+          "path": "MAGICIANS EXTREME.exe",
+          "url": "https://raw.githubusercontent.com/talwalahussain7-ops/magicians-loader-updates/main/panels/img5/v1.0.0/MAGICIANS%20EXTREME.exe",
+          "sha256": "ea768efb54204ed6468c1218d9a242287df1c0abe10f96f1c51d923fea952ff5",
+          "size": 26339840
+        }
+      ]
+    }
+  },
+  "updated": "2026-12-17T17:19:31.147Z"
+}
