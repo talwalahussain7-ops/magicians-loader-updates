@@ -13,7 +13,20 @@
           "size": 26339840
         }
       ]
+    },
+    "img7": {
+      "name": "AIMKILL",
+      "version": "1.0.0",
+      "exe": "Mag x Hypr Pvt.exe",
+      "files": [
+        {
+          "path": "Mag x Hypr Pvt.exe",
+          "url": "https://raw.githubusercontent.com/talwalahussain7-ops/magicians-loader-updates/main/panels/img7/v1.0.0/Mag%20x%20Hypr%20Pvt.exe",
+          "sha256": "f478778884ea0a447fea21a862fa0317ddcb16530f9760146c218c8e1600cf5c",
+          "size": 8627712
+        }
+      ]
     }
   },
-  "updated": "2026-12-17T18:23:11.266Z"
+  "updated": "2026-12-17T18:25:59.635Z"
 }
